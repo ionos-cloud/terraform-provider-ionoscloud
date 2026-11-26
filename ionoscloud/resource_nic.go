@@ -14,6 +14,7 @@ import (
 	ionoscloud "github.com/ionos-cloud/sdk-go-bundle/products/compute/v2"
 	"github.com/ionos-cloud/sdk-go-bundle/shared"
 
+	"github.com/ionos-cloud/terraform-provider-ionoscloud/v6/internal/serverutil"
 	"github.com/ionos-cloud/terraform-provider-ionoscloud/v6/services/bundleclient"
 	"github.com/ionos-cloud/terraform-provider-ionoscloud/v6/services/cloudapi/cloudapinic"
 	cloudapiflowlog "github.com/ionos-cloud/terraform-provider-ionoscloud/v6/services/cloudapi/flowlog"
@@ -80,9 +81,10 @@ func resourceNic() *schema.Resource {
 				Optional: true,
 			},
 			"firewall_type": {
-				Type:     schema.TypeString,
-				Optional: true,
-				Computed: true,
+				Type:             schema.TypeString,
+				Optional:         true,
+				Computed:         true,
+				ValidateDiagFunc: serverutil.ValidateFirewallType,
 			},
 			"server_id": {
 				Type:             schema.TypeString,

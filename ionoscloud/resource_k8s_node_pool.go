@@ -170,7 +170,7 @@ func resourceK8sNodePool() *schema.Resource {
 				Description:      "The compute availability zone in which the nodes should exist",
 				Required:         true,
 				ForceNew:         true,
-				ValidateDiagFunc: validation.ToDiagFunc(validation.StringInSlice([]string{"AUTO", "ZONE_1", "ZONE_2"}, true)),
+				ValidateDiagFunc: validation.ToDiagFunc(validation.StringInSlice([]string{"AUTO", "ZONE_1", "ZONE_2"}, false)),
 			},
 			"storage_type": {
 				Type:             schema.TypeString,

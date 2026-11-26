@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/ionos-cloud/terraform-provider-ionoscloud/v6/internal/serverutil"
 	"github.com/ionos-cloud/terraform-provider-ionoscloud/v6/services/bundleclient"
 	"github.com/ionos-cloud/terraform-provider-ionoscloud/v6/utils/constant"
 	diagutil "github.com/ionos-cloud/terraform-provider-ionoscloud/v6/utils/diags"
@@ -51,25 +52,28 @@ func resourceNSGFirewallRule() *schema.Resource {
 			"port_range_start": {
 				Type:             schema.TypeInt,
 				Optional:         true,
-				ValidateDiagFunc: validation.ToDiagFunc(validation.IntBetween(1, 65534)),
+				ValidateDiagFunc: validation.ToDiagFunc(validation.IntBetween(1, 65535)),
 			},
 			"port_range_end": {
 				Type:             schema.TypeInt,
 				Optional:         true,
-				ValidateDiagFunc: validation.ToDiagFunc(validation.IntBetween(1, 65534)),
+				ValidateDiagFunc: validation.ToDiagFunc(validation.IntBetween(1, 65535)),
 			},
 			"icmp_type": {
-				Type:     schema.TypeString,
-				Optional: true,
+				Type:             schema.TypeString,
+				Optional:         true,
+				ValidateDiagFunc: validation.ToDiagFunc(serverutil.ValidateICMPValue),
 			},
 			"icmp_code": {
-				Type:     schema.TypeString,
-				Optional: true,
+				Type:             schema.TypeString,
+				Optional:         true,
+				ValidateDiagFunc: validation.ToDiagFunc(serverutil.ValidateICMPValue),
 			},
 			"type": {
-				Type:     schema.TypeString,
-				Optional: true,
-				Computed: true,
+				Type:             schema.TypeString,
+				Optional:         true,
+				Computed:         true,
+				ValidateDiagFunc: serverutil.ValidateFirewallRuleType,
 			},
 			"datacenter_id": {
 				Type:             schema.TypeString,
