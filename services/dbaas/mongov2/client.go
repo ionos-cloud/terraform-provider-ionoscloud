@@ -25,6 +25,7 @@ func NewClientFromConfig(config *shared.Configuration) *Client {
 // The endpoints are the servers advertised by the MongoDB v2 API spec.
 var LocationToURL = map[string]string{
 	"de/fra": "https://mongodb.de-fra.ionos.com/v2",
+	"de/txl": "https://mongodb.de-txl.ionos.com/v2",
 	"es/vit": "https://mongodb.es-vit.ionos.com/v2",
 	"fr/par": "https://mongodb.fr-par.ionos.com/v2",
 	"gb/bhx": "https://mongodb.gb-bhx.ionos.com/v2",

@@ -53,7 +53,7 @@ const (
 	RequestStatusFailed  = "FAILED"
 	RequestStatusDone    = "DONE"
 
-	Version               = "products/dbaas/mongo/v3.0.3"
+	Version               = "products/dbaas/mongo/v3.0.4"
 	DefaultIonosServerUrl = "https://mongodb.gb-bhx.ionos.com/v2"
 	DefaultIonosBasePath  = "/v2"
 )
@@ -120,7 +120,7 @@ func NewAPIClient(cfg *shared.Configuration) *APIClient {
 	}
 
 	if cfgCopy.UserAgent == "" {
-		cfgCopy.UserAgent = "sdk-go-bundle/products/dbaas/mongo/v3.0.3"
+		cfgCopy.UserAgent = "sdk-go-bundle/products/dbaas/mongo/v3.0.4"
 	}
 
 	// Initialize default values in the copied configuration
@@ -157,6 +157,10 @@ func NewAPIClient(cfg *shared.Configuration) *APIClient {
 			{
 				URL:         "https://mongodb.de-fra.ionos.com/v2",
 				Description: "Germany, Frankfurt",
+			},
+			{
+				URL:         "https://mongodb.de-txl.ionos.com/v2",
+				Description: "Germany, Berlin",
 			},
 		}
 		shared.LogDebug("[DEBUG] mongo: using default endpoint: %s", cfgCopy.Servers[0].URL)
