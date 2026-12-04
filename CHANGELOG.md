@@ -1,3 +1,8 @@
+## 6.7.45 -- upcoming release
+
+### Documentation
+- Add migration guide for `ionoscloud_mongo_cluster` to `ionoscloud_mongo_cluster_v2` resource
+
 ## 6.7.44
 
 ### Features
