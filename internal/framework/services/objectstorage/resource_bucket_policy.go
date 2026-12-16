@@ -92,6 +92,17 @@ func (r *bucketPolicyResource) Create(ctx context.Context, req resource.CreateRe
 		return
 	}
 
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("bucket"), data.Bucket)...)
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("policy"), data.Policy)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	if err := r.client.WaitForBucketPolicy(ctx, data.Bucket.ValueString()); err != nil {
+		resp.Diagnostics.AddError("Failed to create resource", diagutil.WrapError(err, &diagutil.ErrorContext{ResourceName: data.Bucket.ValueString()}).Error())
+		return
+	}
+
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
