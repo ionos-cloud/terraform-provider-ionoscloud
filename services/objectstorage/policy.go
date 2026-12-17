@@ -170,7 +170,8 @@ func normalizePolicy(s string) (string, error) {
 	return string(normalized), nil
 }
 
-// CreateBucketPolicy creates a new bucket policy.
+// CreateBucketPolicy sends the PUT request that creates/replaces a bucket policy. It does not wait
+// for the policy to be persisted; use WaitForBucketPolicy for that.
 func (c *Client) CreateBucketPolicy(ctx context.Context, data *BucketPolicyModel) error {
 	region, err := c.GetBucketLocation(ctx, data.Bucket)
 	if err != nil {
@@ -187,12 +188,14 @@ func (c *Client) CreateBucketPolicy(ctx context.Context, data *BucketPolicyModel
 	}
 
 	_, err = c.client.PolicyApi.PutBucketPolicy(ctx, data.Bucket.ValueString()).BucketPolicy(input).Execute()
-	if err != nil {
-		return err
-	}
+	return err
+}
 
-	err = backoff.Retry(func() error {
-		if _, retryErr := c.GetBucketPolicyCheck(ctx, data.Bucket.ValueString()); retryErr != nil {
+// WaitForBucketPolicy waits until the bucket policy created by CreateBucketPolicy is persisted. It
+// must be called after CreateBucketPolicy, which sets the config URL for the bucket's region.
+func (c *Client) WaitForBucketPolicy(ctx context.Context, bucket string) error {
+	return backoff.Retry(func() error {
+		if _, retryErr := c.GetBucketPolicyCheck(ctx, bucket); retryErr != nil {
 			if errors.Is(retryErr, ErrBucketPolicyNotFound) {
 				return retryErr
 			}
@@ -201,8 +204,6 @@ func (c *Client) CreateBucketPolicy(ctx context.Context, data *BucketPolicyModel
 		}
 		return nil
 	}, backoff.NewExponentialBackOff(backoff.WithMaxElapsedTime(utils.DefaultTimeout)))
-
-	return err
 }
 
 // GetBucketPolicy gets a bucket policy.
@@ -244,6 +245,10 @@ func (c *Client) UpdateBucketPolicy(ctx context.Context, data *BucketPolicyModel
 	}
 
 	if err := c.CreateBucketPolicy(ctx, data); err != nil {
+		return err
+	}
+
+	if err := c.WaitForBucketPolicy(ctx, data.Bucket.ValueString()); err != nil {
 		return err
 	}
 

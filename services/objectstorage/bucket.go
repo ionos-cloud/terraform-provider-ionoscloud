@@ -31,10 +31,11 @@ type BucketDataSourceModel struct {
 	Region types.String `tfsdk:"region"`
 }
 
-// CreateBucket creates a new bucket.
-func (c *Client) CreateBucket(ctx context.Context, name, location types.String, objectLock types.Bool, tags types.Map, timeout time.Duration) error {
-	err := c.ChangeConfigURL(location.ValueString())
-	if err != nil {
+// CreateBucket sends the POST request that creates a new bucket. It does not wait for the bucket to
+// become available and does not create tags; use WaitForBucketReady and CreateBucketTagsFromMap for
+// those steps.
+func (c *Client) CreateBucket(ctx context.Context, name, location types.String, objectLock types.Bool) error {
+	if err := c.ChangeConfigURL(location.ValueString()); err != nil {
 		return fmt.Errorf("failed to set config URL while creating bucket: %w", err)
 	}
 	createBucketConfig := objstorage.CreateBucketConfiguration{
@@ -48,19 +49,26 @@ func (c *Client) CreateBucket(ctx context.Context, name, location types.String, 
 		return fmt.Errorf("failed to create bucket: %w", err)
 	}
 
-	// Wait for bucket creation
-	err = backoff.Retry(func() error {
+	return nil
+}
+
+// WaitForBucketReady waits until the bucket created by CreateBucket becomes available.
+func (c *Client) WaitForBucketReady(ctx context.Context, name, location types.String, timeout time.Duration) error {
+	if err := c.ChangeConfigURL(location.ValueString()); err != nil {
+		return fmt.Errorf("failed to set config URL while waiting for bucket creation: %w", err)
+	}
+	if err := backoff.Retry(func() error {
 		return c.bucketExistsCheck(ctx, name.ValueString())
-	}, backoff.NewExponentialBackOff(backoff.WithMaxElapsedTime(timeout)))
-	if err != nil {
+	}, backoff.NewExponentialBackOff(backoff.WithMaxElapsedTime(timeout))); err != nil {
 		return fmt.Errorf("failed to wait for bucket creation: %w", err)
 	}
 
-	if err = c.CreateBucketTags(ctx, name.ValueString(), location.ValueString(), tftags.NewFromMap(tags)); err != nil {
-		return fmt.Errorf("failed to create bucket tags: %w", err)
-	}
-
 	return nil
+}
+
+// CreateBucketTagsFromMap creates the given tags (as a Terraform map) for a bucket.
+func (c *Client) CreateBucketTagsFromMap(ctx context.Context, name, location string, tags types.Map) error {
+	return c.CreateBucketTags(ctx, name, location, tftags.NewFromMap(tags))
 }
 
 // GetBucket retrieves a bucket.

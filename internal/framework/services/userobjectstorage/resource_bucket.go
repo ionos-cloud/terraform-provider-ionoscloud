@@ -147,8 +147,21 @@ func (r *bucketResource) Create(ctx context.Context, req resource.CreateRequest,
 	ctx, cancel := context.WithTimeout(ctx, createTimeout)
 	defer cancel()
 
-	if err := r.client.CreateBucket(ctx, data.Name.ValueString(), data.Region.ValueString(), data.ObjectLockEnabled.ValueBool(), createTimeout); err != nil {
+	if err := r.client.CreateBucket(ctx, data.Name.ValueString(), data.Region.ValueString(), data.ObjectLockEnabled.ValueBool()); err != nil {
 		resp.Diagnostics.AddError("failed to create bucket", diagutil.WrapError(err, &diagutil.ErrorContext{ResourceName: data.Name.ValueString()}).Error())
+		return
+	}
+
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), data.Name)...)
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("name"), data.Name)...)
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("region"), data.Region)...)
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("timeouts"), data.Timeouts)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	if err := r.client.WaitForBucketReady(ctx, data.Name.ValueString(), createTimeout); err != nil {
+		resp.Diagnostics.AddError("failed to wait for bucket to be ready", diagutil.WrapError(err, &diagutil.ErrorContext{ResourceName: data.Name.ValueString()}).Error())
 		return
 	}
 
