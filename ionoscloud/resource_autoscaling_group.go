@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/ionos-cloud/terraform-provider-ionoscloud/v6/internal/serverutil"
 	"github.com/ionos-cloud/terraform-provider-ionoscloud/v6/services/bundleclient"
 	cloudapiflowlog "github.com/ionos-cloud/terraform-provider-ionoscloud/v6/services/cloudapi/flowlog"
 	"github.com/ionos-cloud/terraform-provider-ionoscloud/v6/utils"
@@ -225,7 +226,7 @@ func ResourceAutoscalingGroup() *schema.Resource {
 										Optional:         true,
 										Type:             schema.TypeString,
 										Default:          "INGRESS",
-										ValidateDiagFunc: validation.ToDiagFunc(validation.StringInSlice([]string{"INGRESS", "EGRESS", "BIDIRECTIONAL"}, true)),
+										ValidateDiagFunc: serverutil.ValidateFirewallType,
 										Description:      "The type of firewall rules that will be allowed on the NIC. If not specified, the default INGRESS value is used.",
 									},
 									"flow_log": {

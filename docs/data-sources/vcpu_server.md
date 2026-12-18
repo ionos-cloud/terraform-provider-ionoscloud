@@ -123,8 +123,8 @@ The following attributes are returned by the datasource:
     * `target_ip` - In case the target NIC has multiple IP addresses, only traffic directed to the respective IP address of the NIC is allowed
     * `icmp_code` - Defines the allowed code (from 0 to 254) if protocol ICMP is chosen
     * `icmp_type` - Defines the allowed type (from 0 to 254) if the protocol ICMP is chosen
-    * `port_range_start` - Defines the start range of the allowed port (from 1 to 65534) if protocol TCP or UDP is chosen
-    * `port_range_end` - Defines the end range of the allowed port (from 1 to 65534) if the protocol TCP or UDP is chosen
+    * `port_range_start` - Defines the start range of the allowed port (from 1 to 65535) if protocol TCP or UDP is chosen
+    * `port_range_end` - Defines the end range of the allowed port (from 1 to 65535) if the protocol TCP or UDP is chosen
     * `type` - The type of firewall rule
 * `labels` - list of
   * `id` - The Id of the label

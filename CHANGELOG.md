@@ -3,6 +3,9 @@
 ### Documentation
 - Add migration guide for `ionoscloud_mongo_cluster` to `ionoscloud_mongo_cluster_v2` resource
 
+### Features
+- `ionoscloud_server`, `ionoscloud_cube_server`, `ionoscloud_vcpu_server`, `ionoscloud_gpu_server`: add validation for several attributes.
+
 ## 6.7.44
 
 ### Features

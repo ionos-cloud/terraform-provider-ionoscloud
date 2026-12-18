@@ -64,16 +64,17 @@ func resourceServer() *schema.Resource {
 				Computed: true,
 			},
 			"ram": {
-				Type:     schema.TypeInt,
-				Optional: true, // this should be required when the deprecated version will be removed
-				Computed: true,
+				Type:             schema.TypeInt,
+				Optional:         true, // this should be required when the deprecated version will be removed
+				Computed:         true,
+				ValidateDiagFunc: serverutil.ValidateServerRAM,
 			},
 			"availability_zone": {
 				Type:             schema.TypeString,
 				Optional:         true,
 				Computed:         true,
 				ForceNew:         true,
-				ValidateDiagFunc: validation.ToDiagFunc(validation.StringInSlice([]string{"AUTO", "ZONE_1", "ZONE_2"}, true)),
+				ValidateDiagFunc: validation.ToDiagFunc(validation.StringInSlice([]string{"AUTO", "ZONE_1", "ZONE_2"}, false)),
 			},
 			"boot_volume": {
 				Type:     schema.TypeString,
@@ -294,9 +295,10 @@ func resourceServer() *schema.Resource {
 							},
 						},
 						"bus": {
-							Type:     schema.TypeString,
-							Optional: true,
-							Computed: true,
+							Type:             schema.TypeString,
+							Optional:         true,
+							Computed:         true,
+							ValidateDiagFunc: serverutil.ValidateVolumeBus,
 						},
 						"name": {
 							Type:     schema.TypeString,
@@ -307,7 +309,7 @@ func resourceServer() *schema.Resource {
 							Optional:         true,
 							Computed:         true,
 							ForceNew:         true,
-							ValidateDiagFunc: validation.ToDiagFunc(validation.StringInSlice([]string{"AUTO", "ZONE_1", "ZONE_2", "ZONE_3"}, true)),
+							ValidateDiagFunc: validation.ToDiagFunc(validation.StringInSlice([]string{"AUTO", "ZONE_1", "ZONE_2", "ZONE_3"}, false)),
 						},
 						"cpu_hot_plug": {
 							Type:        schema.TypeBool,

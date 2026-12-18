@@ -57,7 +57,7 @@ func resourceGPUServer() *schema.Resource {
 				Optional:         true,
 				Computed:         true,
 				ForceNew:         true,
-				ValidateDiagFunc: validation.ToDiagFunc(validation.StringInSlice([]string{"AUTO", "ZONE_1", "ZONE_2"}, true)),
+				ValidateDiagFunc: validation.ToDiagFunc(validation.StringInSlice([]string{"AUTO"}, false)),
 			},
 			"boot_volume": {
 				Type:     schema.TypeString,
@@ -135,9 +135,10 @@ func resourceGPUServer() *schema.Resource {
 							Computed: true,
 						},
 						"bus": {
-							Type:     schema.TypeString,
-							Optional: true,
-							Computed: true,
+							Type:             schema.TypeString,
+							Optional:         true,
+							Computed:         true,
+							ValidateDiagFunc: serverutil.ValidateVolumeBus,
 						},
 						"name": {
 							Type:     schema.TypeString,
@@ -148,7 +149,7 @@ func resourceGPUServer() *schema.Resource {
 							Optional:         true,
 							Computed:         true,
 							ForceNew:         true,
-							ValidateDiagFunc: validation.ToDiagFunc(validation.StringInSlice([]string{"AUTO", "ZONE_1", "ZONE_2", "ZONE_3"}, true)),
+							ValidateDiagFunc: validation.ToDiagFunc(validation.StringInSlice([]string{"AUTO", "ZONE_1", "ZONE_2", "ZONE_3"}, false)),
 						},
 						"cpu_hot_plug": {
 							Type:        schema.TypeBool,
