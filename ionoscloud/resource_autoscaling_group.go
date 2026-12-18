@@ -174,7 +174,7 @@ func ResourceAutoscalingGroup() *schema.Resource {
 							Required:         true,
 							Type:             schema.TypeString,
 							Description:      "The zone where the VMs are created using this configuration.",
-							ValidateDiagFunc: validation.ToDiagFunc(validation.StringInSlice([]string{"AUTO", "ZONE_1", "ZONE_2"}, false)),
+							ValidateDiagFunc: validation.ToDiagFunc(validation.StringInSlice([]string{"AUTO", "ZONE_1", "ZONE_2"}, true)),
 						},
 						"cores": {
 							Required:         true,
