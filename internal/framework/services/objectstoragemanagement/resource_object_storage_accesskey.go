@@ -138,13 +138,24 @@ func (r *accesskeyResource) Create(ctx context.Context, req resource.CreateReque
 			Description: data.Description.ValueString(),
 		},
 	}
-	accessKeyResponse, apiResponse, err := r.client.CreateAccessKey(ctx, accessKey, createTimeout)
+	accessKeyResponse, apiResponse, err := r.client.CreateAccessKey(ctx, accessKey)
 	if err != nil {
 		resp.Diagnostics.AddError("failed to create accessKey", diagutil.WrapError(err, &diagutil.ErrorContext{ResourceName: data.Description.ValueString(), StatusCode: apiResponse.SafeStatusCode()}).Error())
 		return
 	}
 	// we need this because secretkey is only available on create response
 	objstorageservice.SetAccessKeyPropertiesToPlan(data, accessKeyResponse)
+
+	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+	resp.Diagnostics.Append(resp.Identity.Set(ctx, &identity.Model{ID: data.ID})...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	if err := r.client.WaitForAccessKeyReady(ctx, data.ID.ValueString(), createTimeout); err != nil {
+		resp.Diagnostics.AddError("error occurred while waiting for the access key to become available", diagutil.WrapError(err, &diagutil.ErrorContext{ResourceID: data.ID.ValueString(), ResourceName: data.Description.ValueString()}).Error())
+		return
+	}
 
 	accessKeyRead, apiResponse, err := r.client.GetAccessKey(ctx, data.ID.ValueString())
 	if err != nil {

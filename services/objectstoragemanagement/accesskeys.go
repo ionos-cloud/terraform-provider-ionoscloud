@@ -80,24 +80,26 @@ func (c *Client) ListAccessKeysFilter(ctx context.Context, accessKeyID string) (
 	return accessKeys, apiResponse, err
 }
 
-// CreateAccessKey creates an accesskey
-func (c *Client) CreateAccessKey(ctx context.Context, accessKey objectstoragemanagement.AccessKeyCreate, timeout time.Duration) (objectstoragemanagement.AccessKeyRead, *shared.APIResponse, error) {
+// CreateAccessKey sends the POST request that creates an access key.
+func (c *Client) CreateAccessKey(ctx context.Context, accessKey objectstoragemanagement.AccessKeyCreate) (objectstoragemanagement.AccessKeyRead, *shared.APIResponse, error) {
 	c.modifyConfigURL()
 	accessKeyResponse, apiResponse, err := c.client.AccesskeysApi.AccesskeysPost(ctx).AccessKeyCreate(accessKey).Execute()
 	apiResponse.LogInfo()
 
-	if err != nil {
-		return accessKeyResponse, apiResponse, err
-	}
+	return accessKeyResponse, apiResponse, err
+}
 
-	err = backoff.Retry(func() error {
-		return c.accessKeyAvailableCheck(ctx, accessKeyResponse.Id)
+// WaitForAccessKeyReady waits until the access key created by CreateAccessKey becomes available.
+func (c *Client) WaitForAccessKeyReady(ctx context.Context, id string, timeout time.Duration) error {
+	c.modifyConfigURL()
+	err := backoff.Retry(func() error {
+		return c.accessKeyAvailableCheck(ctx, id)
 	}, backoff.NewExponentialBackOff(backoff.WithMaxElapsedTime(timeout)))
 	if err != nil {
-		return accessKeyResponse, apiResponse, fmt.Errorf("failed to wait for accessKey available: %w", err)
+		return fmt.Errorf("failed to wait for accessKey available: %w", err)
 	}
 
-	return accessKeyResponse, apiResponse, err
+	return nil
 }
 
 // UpdateAccessKey updates an accesskey

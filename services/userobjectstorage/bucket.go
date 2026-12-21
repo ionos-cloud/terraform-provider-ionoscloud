@@ -18,8 +18,9 @@ import (
 	diagutil "github.com/ionos-cloud/terraform-provider-ionoscloud/v6/utils/diags"
 )
 
-// CreateBucket creates a new user-owned bucket in the given region.
-func (c *Client) CreateBucket(ctx context.Context, name, region string, objectLock bool, timeout time.Duration) error {
+// CreateBucket sends the POST request that creates a new user-owned bucket in the given region. It
+// does not wait for the bucket to become available; use WaitForBucketReady for that.
+func (c *Client) CreateBucket(ctx context.Context, name, region string, objectLock bool) error {
 	client, err := c.apiClientForRegion(region)
 	if err != nil {
 		return err
@@ -37,6 +38,11 @@ func (c *Client) CreateBucket(ctx context.Context, name, region string, objectLo
 		return fmt.Errorf("failed to create bucket %q: %w", name, err)
 	}
 
+	return nil
+}
+
+// WaitForBucketReady waits until the bucket created by CreateBucket becomes available.
+func (c *Client) WaitForBucketReady(ctx context.Context, name string, timeout time.Duration) error {
 	backoffErr := backoff.Retry(func() error {
 		return c.bucketExistsCheck(ctx, name)
 	}, backoff.NewExponentialBackOff(backoff.WithMaxElapsedTime(timeout)))

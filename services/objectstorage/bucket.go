@@ -10,8 +10,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	objstorage "github.com/ionos-cloud/sdk-go-bundle/products/objectstorage/v2"
-
-	tftags "github.com/ionos-cloud/terraform-provider-ionoscloud/v6/internal/tags"
 )
 
 // BucketModel is used to represent a bucket.
@@ -31,10 +29,9 @@ type BucketDataSourceModel struct {
 	Region types.String `tfsdk:"region"`
 }
 
-// CreateBucket creates a new bucket.
-func (c *Client) CreateBucket(ctx context.Context, name, location types.String, objectLock types.Bool, tags types.Map, timeout time.Duration) error {
-	err := c.ChangeConfigURL(location.ValueString())
-	if err != nil {
+// CreateBucket sends the POST request that creates a new bucket.
+func (c *Client) CreateBucket(ctx context.Context, name, location types.String, objectLock types.Bool) error {
+	if err := c.ChangeConfigURL(location.ValueString()); err != nil {
 		return fmt.Errorf("failed to set config URL while creating bucket: %w", err)
 	}
 	createBucketConfig := objstorage.CreateBucketConfiguration{
@@ -48,16 +45,18 @@ func (c *Client) CreateBucket(ctx context.Context, name, location types.String, 
 		return fmt.Errorf("failed to create bucket: %w", err)
 	}
 
-	// Wait for bucket creation
-	err = backoff.Retry(func() error {
-		return c.bucketExistsCheck(ctx, name.ValueString())
-	}, backoff.NewExponentialBackOff(backoff.WithMaxElapsedTime(timeout)))
-	if err != nil {
-		return fmt.Errorf("failed to wait for bucket creation: %w", err)
-	}
+	return nil
+}
 
-	if err = c.CreateBucketTags(ctx, name.ValueString(), location.ValueString(), tftags.NewFromMap(tags)); err != nil {
-		return fmt.Errorf("failed to create bucket tags: %w", err)
+// WaitForBucketReady waits until the bucket becomes available.
+func (c *Client) WaitForBucketReady(ctx context.Context, name, location types.String, timeout time.Duration) error {
+	if err := c.ChangeConfigURL(location.ValueString()); err != nil {
+		return fmt.Errorf("failed to set config URL while waiting for bucket creation: %w", err)
+	}
+	if err := backoff.Retry(func() error {
+		return c.bucketExistsCheck(ctx, name.ValueString())
+	}, backoff.NewExponentialBackOff(backoff.WithMaxElapsedTime(timeout))); err != nil {
+		return fmt.Errorf("failed to wait for bucket creation: %w", err)
 	}
 
 	return nil

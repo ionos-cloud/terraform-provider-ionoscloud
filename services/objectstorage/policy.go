@@ -170,14 +170,13 @@ func normalizePolicy(s string) (string, error) {
 	return string(normalized), nil
 }
 
-// CreateBucketPolicy creates a new bucket policy.
+// CreateBucketPolicy sends the PUT request that creates/replaces a bucket policy.
 func (c *Client) CreateBucketPolicy(ctx context.Context, data *BucketPolicyModel) error {
 	region, err := c.GetBucketLocation(ctx, data.Bucket)
 	if err != nil {
 		return err
 	}
-	err = c.ChangeConfigURL(region.ValueString())
-	if err != nil {
+	if err = c.ChangeConfigURL(region.ValueString()); err != nil {
 		return err
 	}
 
@@ -187,12 +186,20 @@ func (c *Client) CreateBucketPolicy(ctx context.Context, data *BucketPolicyModel
 	}
 
 	_, err = c.client.PolicyApi.PutBucketPolicy(ctx, data.Bucket.ValueString()).BucketPolicy(input).Execute()
+	return err
+}
+
+// WaitForBucketPolicy waits until the bucket policy is persisted.
+func (c *Client) WaitForBucketPolicy(ctx context.Context, bucket string) error {
+	region, err := c.GetBucketLocation(ctx, types.StringValue(bucket))
 	if err != nil {
 		return err
 	}
-
-	err = backoff.Retry(func() error {
-		if _, retryErr := c.GetBucketPolicyCheck(ctx, data.Bucket.ValueString()); retryErr != nil {
+	if err := c.ChangeConfigURL(region.ValueString()); err != nil {
+		return err
+	}
+	return backoff.Retry(func() error {
+		if _, retryErr := c.GetBucketPolicyCheck(ctx, bucket); retryErr != nil {
 			if errors.Is(retryErr, ErrBucketPolicyNotFound) {
 				return retryErr
 			}
@@ -201,8 +208,6 @@ func (c *Client) CreateBucketPolicy(ctx context.Context, data *BucketPolicyModel
 		}
 		return nil
 	}, backoff.NewExponentialBackOff(backoff.WithMaxElapsedTime(utils.DefaultTimeout)))
-
-	return err
 }
 
 // GetBucketPolicy gets a bucket policy.
@@ -234,16 +239,11 @@ func (c *Client) GetBucketPolicy(ctx context.Context, bucketName types.String) (
 
 // UpdateBucketPolicy updates a bucket policy.
 func (c *Client) UpdateBucketPolicy(ctx context.Context, data *BucketPolicyModel) error {
-	region, err := c.GetBucketLocation(ctx, data.Bucket)
-	if err != nil {
-		return err
-	}
-	err = c.ChangeConfigURL(region.ValueString())
-	if err != nil {
+	if err := c.CreateBucketPolicy(ctx, data); err != nil {
 		return err
 	}
 
-	if err := c.CreateBucketPolicy(ctx, data); err != nil {
+	if err := c.WaitForBucketPolicy(ctx, data.Bucket.ValueString()); err != nil {
 		return err
 	}
 

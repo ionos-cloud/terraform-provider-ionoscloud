@@ -141,11 +141,19 @@ func (r *pipelineResource) Create(ctx context.Context, req resource.CreateReques
 	pipelineID := pipelineResponse.Id
 	key := pipelineResponse.Metadata.Key
 
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), pipelineID)...)
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("location"), location)...)
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("timeouts"), data.Timeouts)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
 	err = backoff.Retry(func() error {
 		return r.client.IsPipelineReady(ctx, pipelineID, location)
 	}, backoff.NewExponentialBackOff(backoff.WithMaxElapsedTime(createTimeout)))
 	if err != nil {
 		resp.Diagnostics.AddError("error occurred while waiting for the Monitoring pipeline to become available", diagutil.WrapError(err, &diagutil.ErrorContext{ResourceName: data.Name.ValueString(), Timeout: createTimeout.String()}).Error())
+		return
 	}
 
 	// Make another `GET` request after the pipeline becomes 'AVAILABLE' in order to retrieve some
