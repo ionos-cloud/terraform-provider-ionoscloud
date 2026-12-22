@@ -1188,7 +1188,14 @@ func resourceCubeServerImport(ctx context.Context, d *schema.ResourceData, meta 
 		}
 	}
 
-	if firstNic := firstServerNic(&server); firstNic != nil && firstNic.Id != nil {
+	// Use the NIC named in the import id, else the first NIC.
+	firstNic := firstServerNic(&server)
+	if len(parts) > 2 {
+		if firstNic = findServerNic(&server, parts[2]); firstNic == nil {
+			return nil, diagutil.ToError(d, fmt.Errorf("server %q has no NIC %q", serverID, parts[2]), nil)
+		}
+	}
+	if firstNic != nil && firstNic.Id != nil {
 		primaryNic := *firstNic.Id
 		if err := d.Set("primary_nic", primaryNic); err != nil {
 			return nil, diagutil.ToError(d, fmt.Errorf("error setting primary_nic %w", err), nil)

@@ -153,3 +153,43 @@ func TestCubeServerImportSetsSSHKeyPath(t *testing.T) {
 		})
 	}
 }
+
+// The NIC named in the import id is the inline NIC; without one it is the first NIC.
+func TestCubeServerImportUsesNicFromImportID(t *testing.T) {
+	stub := newPatchBodyStub(t, map[string]string{
+		"/datacenters/dc-1/servers/srv-1":                          `{"id":"srv-1","properties":{"type":"CUBE"},"entities":{"nics":{"items":[{"id":"nic-1"},{"id":"nic-2"}]}}}`,
+		"/datacenters/dc-1/servers/srv-1/nics/nic-1":               `{"id":"nic-1","properties":{"lan":1}}`,
+		"/datacenters/dc-1/servers/srv-1/nics/nic-2":               `{"id":"nic-2","properties":{"lan":2}}`,
+		"/datacenters/dc-1/servers/srv-1/nics/nic-1/firewallrules": `{"items":[]}`,
+		"/datacenters/dc-1/servers/srv-1/nics/nic-2/firewallrules": `{"items":[]}`,
+	})
+	tests := []struct {
+		importID string
+		wantNic  string
+		wantErr  bool
+	}{
+		{importID: "dc-1/srv-1", wantNic: "nic-1"},
+		{importID: "dc-1/srv-1/nic-2", wantNic: "nic-2"},
+		{importID: "dc-1/srv-1/nic-9", wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.importID, func(t *testing.T) {
+			d := resourceCubeServer().Data(&terraform.InstanceState{ID: tt.importID})
+
+			_, err := resourceCubeServerImport(context.Background(), d, stubMeta(t, stub.url))
+
+			if tt.wantErr {
+				if err == nil {
+					t.Fatal("Import: want an error for a NIC the server does not have")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("Import: %v", err)
+			}
+			if got := d.Get("primary_nic").(string); got != tt.wantNic {
+				t.Errorf("primary_nic = %q, want %q", got, tt.wantNic)
+			}
+		})
+	}
+}

@@ -119,3 +119,9 @@ Resource GPU Server can be imported using the `resource id` and the `datacenter 
 ```shell
 terraform import ionoscloud_gpu_server.myserver datacenter uuid/server uuid
 ```
+
+This imports the server's first NIC and that NIC's first firewall rule into the inline `nic` block. To choose the NIC, pass its id, and optionally the id of one of its firewall rules. The server's other NICs and firewall rules can be imported as separate `ionoscloud_nic` and `ionoscloud_firewall` resources:
+```shell
+terraform import ionoscloud_gpu_server.myserver datacenter uuid/server uuid/primary nic id
+terraform import ionoscloud_gpu_server.myserver datacenter uuid/server uuid/primary nic id/firewall rule id
+```
