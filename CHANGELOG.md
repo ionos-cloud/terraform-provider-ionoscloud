@@ -1,5 +1,8 @@
 ## 6.7.45 -- upcoming release
 
+### Fixes
+- `ionoscloud_cube_server`, `ionoscloud_gpu_server`: Importing with `<datacenter-id>/<server-id>/<nic-id>[/<firewall-rule-id>]` now imports the named NIC into the inline `nic` block. Before, the import always took the server's first NIC, so a server with several NICs got the wrong one, and a firewall rule id of another NIC failed the import. `<datacenter-id>/<server-id>` is unchanged.
+
 ### Documentation
 - Add migration guide for `ionoscloud_mongo_cluster` to `ionoscloud_mongo_cluster_v2` resource
 
