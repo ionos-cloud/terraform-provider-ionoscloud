@@ -118,15 +118,17 @@ var SchemaNicElem = map[string]*schema.Schema{
 					Type:     schema.TypeString,
 					Optional: true,
 				},
+				// 0 means no port range: an imported rule without ports is read back as 0.
 				"port_range_start": {
 					Type:             schema.TypeInt,
 					Optional:         true,
-					ValidateDiagFunc: validation.ToDiagFunc(validation.IntBetween(1, 65534)),
+					ValidateDiagFunc: validation.ToDiagFunc(validation.IntBetween(0, 65534)),
 				},
+				// 0 means no port range: an imported rule without ports is read back as 0.
 				"port_range_end": {
 					Type:             schema.TypeInt,
 					Optional:         true,
-					ValidateDiagFunc: validation.ToDiagFunc(validation.IntBetween(1, 65534)),
+					ValidateDiagFunc: validation.ToDiagFunc(validation.IntBetween(0, 65534)),
 				},
 				"icmp_type": {
 					Type:     schema.TypeString,
