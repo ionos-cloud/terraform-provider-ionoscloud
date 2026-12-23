@@ -3,6 +3,9 @@
 ### Documentation
 - Add migration guide for `ionoscloud_mongo_cluster` to `ionoscloud_mongo_cluster_v2` resource
 
+### Refactor
+- Add backups/snapshots pagination for InMemoryDB v2, MongoDB v2, PostgreSQL v2, MariaDB v2, remove pagination for MongoDB v2 templates, clusters, snapshot locations and versions.
+
 ## 6.7.44
 
 ### Features
